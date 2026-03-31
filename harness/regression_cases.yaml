@@ -1,0 +1,55 @@
+﻿# Harness 回归配置
+# 说明：
+# - type=graph: 常规 run-full-graph 回归
+# - type=review: review/request/submit/resume 闭环回归
+
+cases:
+  - id: rules-regression-wealth-mock
+    type: graph
+    fixture: wealth_case.json
+    mode: mock
+    expected_status: [completed]
+    expected_hit_rules:
+      - R0_SURRENDER_LOSS_HIGH_5Y
+      - R0_WEALTH_DEPOSIT_PITCH
+    expected_report_fields:
+      - meta
+      - input_summary
+      - report_views.top_3_risks
+
+  - id: real-mode-regression-wealth
+    type: graph
+    fixture: wealth_case.json
+    mode: real
+    expected_status: [completed, human_review_required]
+    expected_report_fields:
+      - rule_execution_summary
+      - report_views.evidence_index
+
+  - id: report-key-fields-auto-mock
+    type: graph
+    fixture: auto_case.json
+    mode: mock
+    expected_status: [completed]
+    expected_hit_rules:
+      - R0_AUTO_TPL_LOW_LIMIT
+    expected_report_fields:
+      - aggregations.risk_dimensions
+      - report_views.action_suggestions
+
+  - id: demo-e2e-medical-mock
+    type: graph
+    fixture: million_medical_case.json
+    mode: mock
+    expected_status: [completed]
+    expected_report_fields:
+      - report_views.mis_selling_review
+
+  - id: review-resume-regression
+    type: review
+    fixture: basic_case.json
+    field_overrides:
+      normalized_input:
+        product:
+          name:
+            value: Harness Manual Product

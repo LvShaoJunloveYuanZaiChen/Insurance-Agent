@@ -1,0 +1,20 @@
+﻿{
+  "case_id": "case-auto-001",
+  "user_id": "user-auto",
+  "documents": [
+    {
+      "document_id": "doc-auto-policy-001",
+      "filename": "auto_policy_contract_vehicle_2026.pdf",
+      "mime_type": "application/pdf",
+      "content_text": "车险合同，low tpl 300000, out of medicare missing。",
+      "source_kind": "upload"
+    },
+    {
+      "document_id": "doc-auto-chat-001",
+      "filename": "sales_chat_auto.txt",
+      "mime_type": "text/plain",
+      "content_text": "这是全险，基本全都赔，三者30万足够。",
+      "source_kind": "chat"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+﻿version: 0.4.0
+owner: risk-team
+rulesets:
+  - id: r0_core
+    file: r0_core_rules.yaml
+    enabled: true
+  - id: common_base
+    file: common_base.yaml
+    enabled: false
+  - id: sales_misleading_base
+    file: sales_misleading_base.yaml
+    enabled: false

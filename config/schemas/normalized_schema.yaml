@@ -1,0 +1,10 @@
+# Canonical schema hints for normalized insurance fields.
+version: v0.1
+required_sections:
+  - insured
+  - policy
+  - meta
+field_hints:
+  insured.name: string
+  policy.premium: number|null
+  policy.sum_insured: number|null

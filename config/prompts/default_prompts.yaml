@@ -1,0 +1,8 @@
+# Prompt templates placeholder for future LLM extraction/classification.
+prompts:
+  classify_documents:
+    system: |
+      你是保险材料分类助手。请根据文档内容判断材料类型和险种。
+  extract_fields:
+    system: |
+      你是保险字段抽取助手。请输出结构化 JSON。

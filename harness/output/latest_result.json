@@ -1,0 +1,82 @@
+{
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "cases": [
+    {
+      "case_id": "rules-regression-wealth-mock",
+      "passed": true,
+      "message": "通过",
+      "details": {
+        "status": "completed",
+        "execution_id": "ef59feb0-245e-405e-9b9a-9089f190aa4a",
+        "mode": "mock",
+        "hit_rules": [
+          "R0_ILLUSTRATION_NOT_GUARANTEED",
+          "R0_RENEWAL_NOT_GUARANTEED",
+          "R0_SALES_EXAGGERATE_RETURN_CERTAINTY",
+          "R0_SURRENDER_LOSS_HIGH_5Y",
+          "R0_WEALTH_DEPOSIT_PITCH"
+        ]
+      }
+    },
+    {
+      "case_id": "real-mode-regression-wealth",
+      "passed": true,
+      "message": "通过",
+      "details": {
+        "status": "completed",
+        "execution_id": "1e3a6e29-dc73-40a3-b811-4b148f61f609",
+        "mode": "real",
+        "hit_rules": [
+          "R0_SALES_EXAGGERATE_RETURN_CERTAINTY",
+          "R0_WEALTH_DEPOSIT_PITCH"
+        ]
+      }
+    },
+    {
+      "case_id": "report-key-fields-auto-mock",
+      "passed": true,
+      "message": "通过",
+      "details": {
+        "status": "completed",
+        "execution_id": "0c36f939-e4c4-4068-9fbb-aa6718a9ec52",
+        "mode": "mock",
+        "hit_rules": [
+          "R0_ABSOLUTE_CLAIM_PROMISE",
+          "R0_AUTO_ALL_RISK_MISLEADING",
+          "R0_AUTO_OUT_OF_MEDICARE_MISSING",
+          "R0_AUTO_TPL_LOW_LIMIT",
+          "R0_SALES_WEAKEN_EXCLUSION"
+        ]
+      }
+    },
+    {
+      "case_id": "demo-e2e-medical-mock",
+      "passed": true,
+      "message": "通过",
+      "details": {
+        "status": "completed",
+        "execution_id": "610a12c7-ef2f-4276-aef3-87156553d49d",
+        "mode": "mock",
+        "hit_rules": [
+          "R0_DISCLOSURE_WEAKENED_BY_SALES",
+          "R0_HEALTH_DISCLOSURE_HIGH_RISK",
+          "R0_HIGH_RISK_ACTIVITY_EXCLUSION",
+          "R0_MEDICAL_EXTERNAL_DRUG_MISSING",
+          "R0_RENEWAL_NOT_GUARANTEED",
+          "R0_SALES_WEAKEN_EXCLUSION"
+        ]
+      }
+    },
+    {
+      "case_id": "review-resume-regression",
+      "passed": true,
+      "message": "通过",
+      "details": {
+        "execution_id": "42130fce-85b4-4dfa-a14a-f467e429d44a",
+        "final_status": "completed"
+      }
+    }
+  ]
+}

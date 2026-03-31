@@ -1,0 +1,20 @@
+﻿{
+  "case_id": "case-medical-001",
+  "user_id": "user-medical",
+  "documents": [
+    {
+      "document_id": "doc-med-policy-001",
+      "filename": "million_medical_policy_contract_2026.pdf",
+      "mime_type": "application/pdf",
+      "content_text": "百万医疗合同：non guaranteed renewal, requires underwriting, external_drug_missing, outpatient_special_drug_missing.",
+      "source_kind": "upload"
+    },
+    {
+      "document_id": "doc-med-chat-001",
+      "filename": "sales_chat_medical.txt",
+      "mime_type": "text/plain",
+      "content_text": "这款基本都赔，不用告知旧病史。",
+      "source_kind": "chat"
+    }
+  ]
+}

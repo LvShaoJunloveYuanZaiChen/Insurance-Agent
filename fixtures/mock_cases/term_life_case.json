@@ -1,0 +1,20 @@
+﻿{
+  "case_id": "case-term-life-001",
+  "user_id": "user-life",
+  "documents": [
+    {
+      "document_id": "doc-life-policy-001",
+      "filename": "term_life_policy_contract_2026.pdf",
+      "mime_type": "application/pdf",
+      "content_text": "定期寿险合同 short term 保障到55，责任期到65。",
+      "source_kind": "upload"
+    },
+    {
+      "document_id": "doc-life-chat-001",
+      "filename": "sales_chat_term_life.txt",
+      "mime_type": "text/plain",
+      "content_text": "健康告知随便填，不用告知也一定赔。",
+      "source_kind": "chat"
+    }
+  ]
+}

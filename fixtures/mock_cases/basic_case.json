@@ -1,0 +1,12 @@
+{
+  "case_id": "fixture-case-001",
+  "user_id": "fixture-user-001",
+  "documents": [
+    {
+      "document_id": "fixture-doc-001",
+      "filename": "medical_policy_fixture.pdf",
+      "mime_type": "application/pdf",
+      "content_text": "这里是阶段一演示用保单文本片段。"
+    }
+  ]
+}

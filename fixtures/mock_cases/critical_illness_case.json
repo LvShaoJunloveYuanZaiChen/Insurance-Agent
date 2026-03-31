@@ -1,0 +1,20 @@
+﻿{
+  "case_id": "case-critical-illness-001",
+  "user_id": "user-critical",
+  "documents": [
+    {
+      "document_id": "doc-ci-policy-001",
+      "filename": "critical_illness_policy_contract_2026.pdf",
+      "mime_type": "application/pdf",
+      "content_text": "重疾合同，weak mild，weak moderate，high freq weak，职业分类核保C。",
+      "source_kind": "upload"
+    },
+    {
+      "document_id": "doc-ci-chat-001",
+      "filename": "sales_chat_critical_illness.txt",
+      "mime_type": "text/plain",
+      "content_text": "轻中症基本都赔，细节不用看。",
+      "source_kind": "chat"
+    }
+  ]
+}

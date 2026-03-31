@@ -1,0 +1,9 @@
+# Phase-1 placeholder rules.
+ruleset: common_base
+version: 0.1.0
+rules:
+  - id: RISK_PLACEHOLDER_001
+    title: 待补充核验项
+    severity: medium
+    condition: "derived_features.has_waiting_period != null"
+    message: "阶段一占位规则，后续替换为真实规则表达式。"

@@ -1,0 +1,20 @@
+﻿{
+  "case_id": "case-wealth-001",
+  "user_id": "user-wealth",
+  "documents": [
+    {
+      "document_id": "doc-wealth-policy-001",
+      "filename": "wealth_annuity_policy_contract.pdf",
+      "mime_type": "application/pdf",
+      "content_text": "年金理财合同，cash value low, surrender loss, 非保证收益演示高于保证收益。",
+      "source_kind": "upload"
+    },
+    {
+      "document_id": "doc-wealth-chat-001",
+      "filename": "sales_chat_wealth.txt",
+      "mime_type": "text/plain",
+      "content_text": "这就是像存款，保本保息，收益确定。",
+      "source_kind": "chat"
+    }
+  ]
+}

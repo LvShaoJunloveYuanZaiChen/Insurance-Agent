@@ -1,0 +1,62 @@
+﻿version: 0.2.0
+advice_templates:
+  advice_check_renewal_clause:
+    title: 核对续保与重新核保条款
+    description: 确认续保是否保证、是否需重新核保，以及触发续保中断的条件。
+    urgency: high
+  advice_check_cash_value_table:
+    title: 核对现金价值与退保损失
+    description: 对照前 5 年现金价值表，评估退保损失与资金流动性影响。
+    urgency: high
+  advice_compare_guaranteed_vs_nonguaranteed:
+    title: 区分保证收益与演示收益
+    description: 将保证利益与非保证演示利益分开展示，不将演示值视为确定回报。
+    urgency: high
+  advice_extend_term_life_period:
+    title: 重新评估保障期限
+    description: 将保障截止年龄与家庭责任期对齐，避免责任高峰期保障空窗。
+    urgency: medium
+  advice_raise_tpl_limit:
+    title: 提高三者险保额
+    description: 结合所在城市事故赔付水平，评估是否提升三者险保额。
+    urgency: high
+  advice_review_health_disclosure:
+    title: 复核健康告知信息
+    description: 按合同问询逐项如实告知，并保留告知与提交记录。
+    urgency: high
+  advice_check_medical_drug_coverage:
+    title: 补齐外购药与特药责任
+    description: 核对外购药、门诊特药责任是否覆盖，避免高额自费。
+    urgency: high
+  advice_improve_ci_structure:
+    title: 优化轻中症保障结构
+    description: 比较轻症/中症赔付比例与病种范围，必要时调整产品结构。
+    urgency: medium
+  advice_check_ci_disease_list:
+    title: 核查高发病种覆盖清单
+    description: 重点核查高发轻中症病种定义、赔付条件与除外约定。
+    urgency: high
+  advice_verify_occupation_disclosure:
+    title: 核验职业告知与核保分类
+    description: 核对投保职业、职业变更约定与核保职业分类，减少后续争议。
+    urgency: high
+  advice_review_exclusion_scope:
+    title: 核对免责条款适用范围
+    description: 逐条确认免责范围是否覆盖你的常见活动与风险场景。
+    urgency: medium
+  advice_add_out_of_medicare_cover:
+    title: 评估增加医保外用药责任
+    description: 在车险医疗场景中补充医保外用药责任，降低自费压力。
+    urgency: medium
+  advice_recheck_exclusion_with_agent:
+    title: 与销售逐条确认免责边界
+    description: 对“都赔/全赔”类话术逐条回归合同条款并形成书面确认。
+    urgency: high
+  advice_recheck_auto_coverage_scope:
+    title: 车险责任范围复核
+    description: 明确车险并非“全险”，逐项核对责任范围和免责条款。
+    urgency: medium
+  advice_preserve_sales_evidence:
+    title: 保留销售沟通证据
+    description: 保存聊天记录、录音或宣传材料，便于后续核实销售承诺与条款差异。
+    urgency: high

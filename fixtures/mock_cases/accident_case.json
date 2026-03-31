@@ -1,0 +1,20 @@
+﻿{
+  "case_id": "case-accident-001",
+  "user_id": "user-accident",
+  "documents": [
+    {
+      "document_id": "doc-acc-policy-001",
+      "filename": "accident_policy_contract_2026.pdf",
+      "mime_type": "application/pdf",
+      "content_text": "意外险合同含高风险活动免责，外购药不赔。",
+      "source_kind": "upload"
+    },
+    {
+      "document_id": "doc-acc-chat-001",
+      "filename": "sales_chat_accident.txt",
+      "mime_type": "text/plain",
+      "content_text": "几乎全都赔，跟全险差不多。",
+      "source_kind": "chat"
+    }
+  ]
+}

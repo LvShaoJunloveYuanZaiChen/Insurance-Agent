@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+.next/
+
+# Env
+.env
+
+# Logs
+*.log
+*.err.log
+
+# Temp test cache dirs
+pytest-cache-files-*/
+backend/tests/.tmp/
+
+# Runtime data
+data/uploads/
+data/tmp/
+data/*.sqlite3
+backend/tests/.tmp/*.sqlite3

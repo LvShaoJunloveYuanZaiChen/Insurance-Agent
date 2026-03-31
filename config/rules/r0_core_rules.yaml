@@ -1,0 +1,475 @@
+﻿ruleset: r0_core
+version: 0.4.0
+rules:
+  # Contract pitfall rules
+  - rule_id: R0_RENEWAL_NOT_GUARANTEED
+    rule_name: 非保证续保
+    rule_version: 0.4.0
+    category: renewal
+    severity: high
+    confidence: 0.9
+    title: 续保并非保证续保
+    summary_hit: 当前条款显示续保可能需要重新核保，存在续保中断风险。
+    summary_miss: 未发现非保证续保风险信号。
+    missing_data_policy: fail
+    advice_ids: [advice_check_renewal_clause]
+    report_slots: [renewal_risk]
+    evidence_fields:
+      - normalized_input.renewal.is_guaranteed_renewal.value
+      - normalized_input.renewal.requires_underwriting.value
+    when:
+      all:
+        - field: normalized_input.renewal.is_guaranteed_renewal.value
+          op: eq
+          value: false
+
+  - rule_id: R0_MEDICAL_EXTERNAL_DRUG_MISSING
+    rule_name: 外购药/特药责任缺失
+    rule_version: 0.4.0
+    category: medical
+    severity: high
+    confidence: 0.86
+    title: 医疗险外购药或特药责任不足
+    summary_hit: 外购药或门诊特药责任未覆盖，后续大额用药风险高。
+    summary_miss: 未发现外购药/特药责任缺失信号。
+    missing_data_policy: skip
+    advice_ids: [advice_check_medical_drug_coverage]
+    report_slots: [medical_claim_gap]
+    evidence_fields:
+      - normalized_input.product.product_type.value
+      - normalized_input.coverage.medical.has_external_drug.value
+      - normalized_input.coverage.medical.has_outpatient_special_drug.value
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: million_medical
+        - any:
+            - field: normalized_input.coverage.medical.has_external_drug.value
+              op: eq
+              value: false
+            - field: normalized_input.coverage.medical.has_outpatient_special_drug.value
+              op: eq
+              value: false
+
+  - rule_id: R0_CI_MILD_MODERATE_WEAK
+    rule_name: 轻中症责任偏弱
+    rule_version: 0.4.0
+    category: critical_illness
+    severity: medium
+    confidence: 0.82
+    title: 重疾险轻中症赔付结构偏弱
+    summary_hit: 轻症/中症比例偏低，保障结构可能不足。
+    summary_miss: 未发现明显轻中症责任偏弱信号。
+    missing_data_policy: skip
+    advice_ids: [advice_improve_ci_structure]
+    report_slots: [ci_structure]
+    evidence_fields:
+      - normalized_input.coverage.critical_illness.mild_ratio.value
+      - normalized_input.coverage.critical_illness.moderate_ratio.value
+      - derived_features.score.ci_mild_structure
+      - derived_features.score.ci_moderate_structure
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: critical_illness
+        - any:
+            - field: normalized_input.coverage.critical_illness.mild_ratio.value
+              op: lt
+              value: 0.3
+            - field: normalized_input.coverage.critical_illness.moderate_ratio.value
+              op: lt
+              value: 0.2
+
+  - rule_id: R0_CI_HIGH_FREQ_COVERAGE_WEAK
+    rule_name: 高发轻中症覆盖不足
+    rule_version: 0.4.0
+    category: critical_illness
+    severity: high
+    confidence: 0.83
+    title: 高发轻中症覆盖评分偏低
+    summary_hit: 高发病种覆盖评分较低，理赔可得性可能受影响。
+    summary_miss: 未发现高发轻中症覆盖不足信号。
+    missing_data_policy: skip
+    advice_ids: [advice_check_ci_disease_list]
+    report_slots: [ci_high_freq]
+    evidence_fields:
+      - normalized_input.coverage.critical_illness.high_freq_mild_coverage_score.value
+      - normalized_input.coverage.critical_illness.high_freq_moderate_coverage_score.value
+      - derived_features.score.ci_high_frequency_coverage
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: critical_illness
+        - field: derived_features.score.ci_high_frequency_coverage
+          op: lt
+          value: 0.5
+
+  - rule_id: R0_OCCUPATION_MISMATCH
+    rule_name: 职业类别不匹配
+    rule_version: 0.4.0
+    category: suitability
+    severity: high
+    confidence: 0.84
+    title: 投保职业与核保职业分类不一致
+    summary_hit: 职业类别存在不一致，后续理赔或核保可能产生争议。
+    summary_miss: 未发现职业类别不匹配风险。
+    missing_data_policy: skip
+    advice_ids: [advice_verify_occupation_disclosure]
+    report_slots: [suitability]
+    evidence_fields:
+      - normalized_input.user_profile.occupation_class.value
+      - normalized_input.underwriting.occupation_class.value
+      - derived_features.ratio.occupation_match
+    when:
+      all:
+        - field: derived_features.ratio.occupation_match
+          op: eq
+          value: 0.0
+
+  - rule_id: R0_HIGH_RISK_ACTIVITY_EXCLUSION
+    rule_name: 高风险活动免责
+    rule_version: 0.4.0
+    category: exclusions
+    severity: medium
+    confidence: 0.79
+    title: 条款含高风险活动免责
+    summary_hit: 条款存在高风险活动免责，需确认日常行为是否触及免责。
+    summary_miss: 未检测到高风险活动免责信号。
+    missing_data_policy: skip
+    advice_ids: [advice_review_exclusion_scope]
+    report_slots: [exclusion_risk]
+    evidence_fields:
+      - normalized_input.exclusions.key_exclusions.value
+    when:
+      all:
+        - field: normalized_input.exclusions.key_exclusions.value
+          op: contains
+          value: high_risk_sports
+
+  - rule_id: R0_TERM_LIFE_PERIOD_MISMATCH
+    rule_name: 保障期限不匹配
+    rule_version: 0.4.0
+    category: suitability
+    severity: medium
+    confidence: 0.82
+    title: 定寿保障期限可能短于家庭责任期
+    summary_hit: 保障截止年龄低于责任期，可能出现保障空窗。
+    summary_miss: 未发现保障期限不匹配风险。
+    missing_data_policy: skip
+    advice_ids: [advice_extend_term_life_period]
+    report_slots: [term_life_suitability]
+    evidence_fields:
+      - normalized_input.product.product_type.value
+      - derived_features.ratio.coverage_period_matches_responsibility
+      - normalized_input.product.coverage_end_age.value
+      - normalized_input.user_profile.responsibility_end_age.value
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: term_life
+        - field: derived_features.ratio.coverage_period_matches_responsibility
+          op: lt
+          value: 1
+
+  - rule_id: R0_HEALTH_DISCLOSURE_HIGH_RISK
+    rule_name: 健康告知风险高
+    rule_version: 0.4.0
+    category: disclosure
+    severity: high
+    confidence: 0.84
+    title: 存在健康告知风险
+    summary_hit: 健康问询与用户健康标记同时存在，需重点复核如实告知。
+    summary_miss: 未检测到明显健康告知高风险信号。
+    missing_data_policy: skip
+    advice_ids: [advice_review_health_disclosure]
+    report_slots: [disclosure_risk]
+    evidence_fields:
+      - normalized_input.disclosure.health_questions.value
+      - normalized_input.user_profile.health_flags.value
+    when:
+      all:
+        - field: normalized_input.disclosure.health_questions.value
+          op: exists
+        - field: normalized_input.user_profile.health_flags.value
+          op: exists
+
+  - rule_id: R0_SURRENDER_LOSS_HIGH_5Y
+    rule_name: 前5年退保损失较大
+    rule_version: 0.4.0
+    category: wealth
+    severity: high
+    confidence: 0.88
+    title: 早期退保损失较大
+    summary_hit: 前5年退保损失较大，需谨慎评估流动性需求。
+    summary_miss: 未发现明显早期退保损失信号。
+    missing_data_policy: skip
+    advice_ids: [advice_check_cash_value_table]
+    report_slots: [cash_value_risk]
+    evidence_fields:
+      - derived_features.amount.surrender_loss_year_5
+      - derived_features.ratio.cash_value_to_paid_year_5
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: annuity_or_wealth
+        - field: derived_features.amount.surrender_loss_year_5
+          op: gt
+          value: 20000
+        - field: derived_features.ratio.cash_value_to_paid_year_5
+          op: lt
+          value: 0.7
+
+  - rule_id: R0_ILLUSTRATION_NOT_GUARANTEED
+    rule_name: 演示收益不等于保证收益
+    rule_version: 0.4.0
+    category: wealth
+    severity: medium
+    confidence: 0.8
+    title: 非保证收益与保证收益差距较大
+    summary_hit: 演示收益明显高于保证收益，需避免将演示值当作确定收益。
+    summary_miss: 未发现显著演示/保证收益差距风险。
+    missing_data_policy: skip
+    advice_ids: [advice_compare_guaranteed_vs_nonguaranteed]
+    report_slots: [wealth_return_expectation]
+    evidence_fields:
+      - normalized_input.benefit.guaranteed_amount.value
+      - normalized_input.benefit.non_guaranteed_amount.value
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: annuity_or_wealth
+        - field: normalized_input.benefit.non_guaranteed_amount.value
+          op: gt_field
+          other_field: normalized_input.benefit.guaranteed_amount.value
+
+  - rule_id: R0_AUTO_TPL_LOW_LIMIT
+    rule_name: 三者险保额偏低
+    rule_version: 0.4.0
+    category: auto
+    severity: high
+    confidence: 0.87
+    title: 三者险保额可能不足
+    summary_hit: 三者险已投保但保额偏低，重大事故时风险敞口较大。
+    summary_miss: 未发现三者险保额偏低信号。
+    missing_data_policy: skip
+    advice_ids: [advice_raise_tpl_limit]
+    report_slots: [auto_liability_risk]
+    evidence_fields:
+      - normalized_input.product.product_type.value
+      - normalized_input.auto.third_party_liability.is_insured.value
+      - normalized_input.auto.third_party_liability.limit.value
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: auto
+        - field: normalized_input.auto.third_party_liability.is_insured.value
+          op: eq
+          value: true
+        - field: normalized_input.auto.third_party_liability.limit.value
+          op: lt
+          value: 1000000
+
+  - rule_id: R0_AUTO_OUT_OF_MEDICARE_MISSING
+    rule_name: 医保外用药责任缺失
+    rule_version: 0.4.0
+    category: auto
+    severity: medium
+    confidence: 0.82
+    title: 车险医保外用药责任缺失
+    summary_hit: 医保外用药责任未投保，事故医疗费用可能需自担。
+    summary_miss: 未发现医保外用药责任缺失信号。
+    missing_data_policy: skip
+    advice_ids: [advice_add_out_of_medicare_cover]
+    report_slots: [auto_medical_gap]
+    evidence_fields:
+      - normalized_input.product.product_type.value
+      - normalized_input.auto.out_of_medicare_drug_cover.is_insured.value
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: auto
+        - field: normalized_input.auto.out_of_medicare_drug_cover.is_insured.value
+          op: eq
+          value: false
+
+  # Sales misleading rules
+  - rule_id: R0_SALES_WEAKEN_EXCLUSION
+    rule_name: 弱化免责条款
+    rule_version: 0.4.0
+    category: sales_misleading
+    severity: high
+    confidence: 0.83
+    title: 销售话术可能弱化免责条款
+    summary_hit: 话术出现“基本都赔/全赔”等表达，可能弱化免责认知。
+    summary_miss: 未发现明显免责弱化话术。
+    missing_data_policy: skip
+    advice_ids: [advice_recheck_exclusion_with_agent]
+    report_slots: [sales_misleading]
+    evidence_fields:
+      - normalized_input.sales_evidence.chat_text.value
+    when:
+      any:
+        - field: normalized_input.sales_evidence.chat_text.value
+          op: contains_any
+          value:
+            - 基本都赔
+            - 全都赔
+            - 全险
+            - no exclusion
+
+  - rule_id: R0_DISCLOSURE_WEAKENED_BY_SALES
+    rule_name: 弱化健康告知
+    rule_version: 0.4.0
+    category: sales_misleading
+    severity: high
+    confidence: 0.84
+    title: 销售话术可能弱化健康告知义务
+    summary_hit: 话术出现“无需告知/可跳过”等表达，存在理赔争议风险。
+    summary_miss: 未发现明显健康告知弱化话术。
+    missing_data_policy: skip
+    advice_ids: [advice_review_health_disclosure]
+    report_slots: [sales_misleading]
+    evidence_fields:
+      - normalized_input.disclosure.health_questions.value
+      - normalized_input.user_profile.health_flags.value
+      - normalized_input.sales_evidence.chat_text.value
+      - derived_features.sales_evidence.risk_phrases.absolute_claim_promise
+    when:
+      all:
+        - field: normalized_input.disclosure.health_questions.value
+          op: exists
+        - field: normalized_input.user_profile.health_flags.value
+          op: exists
+        - any:
+            - field: derived_features.sales_evidence.risk_phrases.absolute_claim_promise
+              op: eq
+              value: true
+            - field: normalized_input.sales_evidence.chat_text.value
+              op: contains_any
+              value:
+                - no need to mention
+                - skip health
+                - always paid
+                - 不用告知
+                - 健康告知随便填
+
+  - rule_id: R0_WEALTH_DEPOSIT_PITCH
+    rule_name: 理财险被当作存款卖
+    rule_version: 0.4.0
+    category: sales_misleading
+    severity: high
+    confidence: 0.85
+    title: 理财险可能被包装成存款
+    summary_hit: 话术出现“像存款/保本保息”表达，存在误导销售风险。
+    summary_miss: 未发现明显“存款化”销售话术。
+    missing_data_policy: skip
+    advice_ids: [advice_compare_guaranteed_vs_nonguaranteed]
+    report_slots: [sales_misleading]
+    evidence_fields:
+      - normalized_input.product.product_type.value
+      - derived_features.sales_evidence.risk_phrases.deposit_like_pitch
+      - derived_features.sales_evidence.risk_phrases.guaranteed_return_pitch
+      - normalized_input.sales_evidence.chat_text.value
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: annuity_or_wealth
+        - any:
+            - field: derived_features.sales_evidence.risk_phrases.deposit_like_pitch
+              op: eq
+              value: true
+            - field: normalized_input.sales_evidence.chat_text.value
+              op: contains_any
+              value:
+                - 像存款
+                - 保本保息
+
+  - rule_id: R0_SALES_EXAGGERATE_RETURN_CERTAINTY
+    rule_name: 夸大收益确定性
+    rule_version: 0.4.0
+    category: sales_misleading
+    severity: high
+    confidence: 0.86
+    title: 可能夸大收益确定性
+    summary_hit: 检测到“收益确定/稳赚”等话术，需核对保证收益条款。
+    summary_miss: 未发现明显夸大收益确定性话术。
+    missing_data_policy: skip
+    advice_ids: [advice_compare_guaranteed_vs_nonguaranteed]
+    report_slots: [sales_misleading]
+    evidence_fields:
+      - normalized_input.sales_evidence.chat_text.value
+      - derived_features.sales_evidence.risk_phrases.guaranteed_return_pitch
+    when:
+      any:
+        - field: derived_features.sales_evidence.risk_phrases.guaranteed_return_pitch
+          op: eq
+          value: true
+        - field: normalized_input.sales_evidence.chat_text.value
+          op: contains_any
+          value:
+            - guaranteed return
+            - 收益确定
+            - 稳赚
+
+  - rule_id: R0_AUTO_ALL_RISK_MISLEADING
+    rule_name: 车险“全险”误导
+    rule_version: 0.4.0
+    category: sales_misleading
+    severity: medium
+    confidence: 0.81
+    title: 车险“全险”话术可能导致误解
+    summary_hit: 话术使用“全险/全都赔”等表述，需核对免责与责任边界。
+    summary_miss: 未发现明显“全险”误导话术。
+    missing_data_policy: skip
+    advice_ids: [advice_recheck_auto_coverage_scope]
+    report_slots: [sales_misleading]
+    evidence_fields:
+      - normalized_input.product.product_type.value
+      - normalized_input.sales_evidence.chat_text.value
+    when:
+      all:
+        - field: normalized_input.product.product_type.value
+          op: eq
+          value: auto
+        - field: normalized_input.sales_evidence.chat_text.value
+          op: contains_any
+          value:
+            - 全险
+            - all-risk
+            - all covered
+
+  - rule_id: R0_ABSOLUTE_CLAIM_PROMISE
+    rule_name: 绝对化理赔承诺
+    rule_version: 0.4.0
+    category: sales_misleading
+    severity: high
+    confidence: 0.87
+    title: 存在绝对化理赔承诺风险
+    summary_hit: 话术含“100%赔付/一定赔”等绝对化承诺，建议留存证据并核对条款。
+    summary_miss: 未发现绝对化理赔承诺话术。
+    missing_data_policy: skip
+    advice_ids: [advice_preserve_sales_evidence]
+    report_slots: [sales_misleading]
+    evidence_fields:
+      - derived_features.sales_evidence.risk_phrases.absolute_claim_promise
+      - normalized_input.sales_evidence.chat_text.value
+    when:
+      any:
+        - field: derived_features.sales_evidence.risk_phrases.absolute_claim_promise
+          op: eq
+          value: true
+        - field: normalized_input.sales_evidence.chat_text.value
+          op: contains_any
+          value:
+            - 一定赔
+            - 100%赔
+            - 包赔

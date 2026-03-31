@@ -1,0 +1,8 @@
+ruleset: sales_misleading_base
+version: 0.1.0
+rules:
+  - id: SALES_PLACEHOLDER_001
+    title: 销售误导占位规则
+    severity: medium
+    condition: "true"
+    message: "阶段一占位：后续接入销售话术识别模型。"
